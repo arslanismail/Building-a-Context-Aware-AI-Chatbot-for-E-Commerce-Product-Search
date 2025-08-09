@@ -1,0 +1,117 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8"/>
+  <title>AI Shopping Assistant</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="chat-container">
+    <div class="chat-header">
+      <h1>🛍️ AI Shopping Assistant</h1>
+      <p>Ask me anything about products!</p>
+    </div>
+    
+    <div class="chat-messages" id="chatMessages">
+      <div class="message bot-message">
+        <div class="message-content">
+          <p>Hi! I'm your AI shopping assistant. Ask me about any product you're looking for!</p>
+        </div>
+      </div>
+    </div>
+    
+    <div class="chat-input-container">
+      <div class="chat-input">
+        <input type="text" id="messageInput" placeholder="Ask about any product..." />
+        <button id="sendBtn">Send</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let conversationHistory = [];
+    
+    const chatMessages = document.getElementById('chatMessages');
+    const messageInput = document.getElementById('messageInput');
+    const sendBtn = document.getElementById('sendBtn');
+    
+    function addMessage(content, isUser = false, products = null) {
+      const messageDiv = document.createElement('div');
+      messageDiv.className = `message ${isUser ? 'user-message' : 'bot-message'}`;
+      
+      let messageContent = `<div class="message-content"><p>${content}</p></div>`;
+      
+      if (products && products.length > 0) {
+        messageContent += '<div class="products-grid">';
+        products.forEach(product => {
+          const md = product.metadata || {};
+          const name = md.name || 'Product';
+          const desc = md.description || '';
+          const imgUrl = md.image || '';
+          const url = md.url || `/product/${md.id || ''}`;
+          const score = product.score ? (product.score * 100).toFixed(0) : '0';
+          
+          messageContent += `
+            <div class="product-card">
+              ${imgUrl ? `<img src="${imgUrl}" alt="${name}" />` : ''}
+              <div class="product-info">
+                <h4><a href="${url}" target="_blank">${name}</a></h4>
+                <p>${desc}</p>
+                <span class="relevance">Relevance: ${score}%</span>
+              </div>
+            </div>
+          `;
+        });
+        messageContent += '</div>';
+      }
+      
+      messageDiv.innerHTML = messageContent;
+      chatMessages.appendChild(messageDiv);
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+    
+    async function sendMessage() {
+      const message = messageInput.value.trim();
+      if (!message) return;
+      
+      addMessage(message, true);
+      messageInput.value = '';
+      sendBtn.disabled = true;
+      sendBtn.textContent = 'Thinking...';
+      
+      try {
+        const response = await fetch('/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ 
+            message, 
+            conversationHistory 
+          })
+        });
+        
+        const data = await response.json();
+        
+        if (data.error) {
+          addMessage('Sorry, I encountered an error. Please try again.');
+        } else {
+          addMessage(data.response, false, data.products);
+          conversationHistory.push(
+            { role: 'user', content: message },
+            { role: 'assistant', content: data.response }
+          );
+        }
+      } catch (error) {
+        addMessage('Sorry, I encountered an error. Please try again.');
+      }
+      
+      sendBtn.disabled = false;
+      sendBtn.textContent = 'Send';
+    }
+    
+    sendBtn.onclick = sendMessage;
+    messageInput.onkeypress = (e) => {
+      if (e.key === 'Enter') sendMessage();
+    };
+  </script>
+</body>
+</html>

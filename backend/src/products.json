@@ -1,0 +1,17 @@
+[
+    {
+      "id": "p1",
+      "name": "Premium Leather Wallet",
+      "description": "Handcrafted brown leather wallet with RFID protection. Compact and durable.",
+      "image": "https://placehold.co/200x150?text=wallet",
+      "url": "/product/p1"
+    },
+    {
+      "id": "p2",
+      "name": "Classic Ladies Handbag",
+      "description": "Elegant handbag made from Italian leather. Spacious interior with pockets.",
+      "image": "https://placehold.co/200x150?text=handbag",
+      "url": "/product/p2"
+    }
+  ]
+  
